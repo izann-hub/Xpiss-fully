@@ -9,13 +9,13 @@ local function ClickPlay()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     if not LocalPlayer then return false end
-    
+
     local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
     if not PlayerGui then return false end
-    
+
     local intro = PlayerGui:FindFirstChild("IntroUI")
     if not intro then return true end
-    
+
     local playButton = nil
     for _, obj in pairs(intro:GetDescendants()) do
         if obj:IsA("ImageButton") and obj.Name == "Play" then
@@ -23,9 +23,9 @@ local function ClickPlay()
             break
         end
     end
-    
+
     if not playButton then return false end
-    
+
     pcall(function() playButton.MouseButton1Click:Fire() end)
     pcall(function()
         local VIM = game:GetService("VirtualInputManager")
@@ -230,7 +230,6 @@ local StopRequest = false
 local FarmThread = nil
 local StartTime = os.time()
 
--- XRAY CONFIG
 local CONFIG = { Enabled = true, MaxDistance = 10, Transparency = 0.95 }
 local objectCache = {}
 local transparencyCache = {}
@@ -253,8 +252,8 @@ local Pallete = {
 local function PlayClickSound()
     task.spawn(function()
         local clickSound = Instance.new("Sound")
-        clickSound.SoundId = "rbxassetid://6895079853" 
-        clickSound.Volume = 5 
+        clickSound.SoundId = "rbxassetid://6895079853"
+        clickSound.Volume = 5
         clickSound.PlaybackSpeed = 1.2
         clickSound.Parent = SoundService
         clickSound:Play()
@@ -268,7 +267,6 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = CoreGui
 
--- FLOATING BUTTON
 local ToggleBtnMain = Instance.new("ImageButton")
 ToggleBtnMain.Size = UDim2.new(0, 50, 0, 50)
 ToggleBtnMain.Position = UDim2.new(0, 20, 0.5, -25)
@@ -341,7 +339,6 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- MAIN UI
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 0, 0, 0)
 MainFrame.Position = UDim2.new(0.5, -260, 0.5, -190)
@@ -397,12 +394,11 @@ ToggleBtnMain.MouseButton1Click:Connect(function()
     end
 end)
 
--- NOTIF SYSTEM
 local notificationCount = 0
 local function ShowNotification(title, text, icon)
     notificationCount = notificationCount + 1
     local currentY = 10 + ((notificationCount - 1) * 65)
-    
+
     local notifFrame = Instance.new("Frame")
     notifFrame.Size = UDim2.new(0, 280, 0, 55)
     notifFrame.Position = UDim2.new(1, 300, 0, currentY)
@@ -412,13 +408,13 @@ local function ShowNotification(title, text, icon)
     notifFrame.ZIndex = 100
     notifFrame.Parent = ScreenGui
     Instance.new("UICorner", notifFrame).CornerRadius = UDim.new(0, 8)
-    
+
     local notifStroke = Instance.new("UIStroke")
     notifStroke.Color = Pallete.White
     notifStroke.Transparency = 0.2
     notifStroke.Thickness = 3
     notifStroke.Parent = notifFrame
-    
+
     local notifGrad = Instance.new("UIGradient")
     notifGrad.Color = ColorSequence.new{
         ColorSequenceKeypoint.new(0, Pallete.Purple),
@@ -427,7 +423,7 @@ local function ShowNotification(title, text, icon)
         ColorSequenceKeypoint.new(1, Pallete.Purple),
     }
     notifGrad.Parent = notifStroke
-    
+
     local gradientConnection
     gradientConnection = RunService.RenderStepped:Connect(function()
         if notifGrad and notifGrad.Parent then
@@ -498,7 +494,7 @@ local function ShowNotification(title, text, icon)
         TweenService:Create(titleLabel, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
         TweenService:Create(descLabel, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
         TweenService:Create(iconLabel, TweenInfo.new(0.3), {TextTransparency = 1}):Play()
-        
+
         task.wait(0.35)
         if gradientConnection then gradientConnection:Disconnect() end
         notifFrame:Destroy()
@@ -506,7 +502,6 @@ local function ShowNotification(title, text, icon)
     end)
 end
 
--- HEADER
 local Header = Instance.new("Frame")
 Header.Size = UDim2.new(1, 0, 0, 46)
 Header.BackgroundColor3 = Pallete.DarkPurple
@@ -563,7 +558,6 @@ TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.ZIndex = 6
 TitleLabel.Parent = Header
 
--- BODY & SIDEBAR
 local MainBody = Instance.new("Frame")
 MainBody.Size = UDim2.new(1, 0, 1, -46)
 MainBody.Position = UDim2.new(0, 0, 0, 46)
@@ -601,7 +595,7 @@ local function CreatePremiumTab(name, icon, order)
     btn.LayoutOrder = order
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
     btn.Parent = Sidebar
-    
+
     btn.MouseEnter:Connect(function()
         if btn.TextColor3 ~= Pallete.Purple then
             TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundTransparency = 0.9, TextColor3 = Pallete.White}):Play()
@@ -651,13 +645,13 @@ local function CreateRipple(button, input)
     ripple.Size = UDim2.new(0, 0, 0, 0)
     ripple.ZIndex = button.ZIndex - 1
     Instance.new("UICorner", ripple).CornerRadius = UDim.new(1, 0)
-    
+
     local posX = input.Position.X - button.AbsolutePosition.X
     local posY = input.Position.Y - button.AbsolutePosition.Y
     ripple.Position = UDim2.new(0, posX, 0, posY)
     ripple.AnchorPoint = Vector2.new(0.5, 0.5)
     ripple.Parent = button
-    
+
     local targetSize = math.max(button.AbsoluteSize.X, button.AbsoluteSize.Y) * 2
     TweenService:Create(ripple, TweenInfo.new(0.5, Enum.EasingStyle.Quint), {
         Size = UDim2.new(0, targetSize, 0, targetSize), BackgroundTransparency = 1
@@ -670,7 +664,7 @@ local function SwitchTab(targetBtn, targetPanel)
         TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(150, 150, 160)}):Play()
     end
     TweenService:Create(targetBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.8, TextColor3 = Pallete.Purple}):Play()
-    
+
     for _, p in pairs({PanelHome, PanelFarm, PanelSet}) do p.Visible = false end
     targetPanel.Position = UDim2.new(0, 15, 0, 0)
     targetPanel.Visible = true
@@ -690,7 +684,6 @@ TabSet.MouseButton1Click:Connect(function() SwitchTab(TabSet, PanelSet) end)
 
 SwitchTab(TabHome, PanelHome)
 
--- HOME CONTENT
 local ProfileFrame = Instance.new("Frame")
 ProfileFrame.Size = UDim2.new(1, 0, 0, 120)
 ProfileFrame.Position = UDim2.new(0, 0, 0, 10)
@@ -788,7 +781,6 @@ StatsData.TextColor3 = Pallete.White
 StatsData.TextXAlignment = Enum.TextXAlignment.Left
 StatsData.Parent = HomeStats
 
--- FARM CONTENT
 local FarmTitle = Instance.new("TextLabel")
 FarmTitle.Size = UDim2.new(1, 0, 0, 24)
 FarmTitle.Position = UDim2.new(0, 0, 0, 10)
@@ -956,7 +948,6 @@ Textbox.FocusLost:Connect(function()
     end
 end)
 
--- SETTING CONTENT
 local SetTitle = Instance.new("TextLabel")
 SetTitle.Size = UDim2.new(1, 0, 0, 24)
 SetTitle.Position = UDim2.new(0, 0, 0, 10)
@@ -1014,7 +1005,6 @@ ExitBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
--- LOOP RGB MAIN
 task.spawn(function()
     local colorTime = 0
     while MainFrame.Parent do
@@ -1455,7 +1445,7 @@ local function EnsureBuyAprt()
         getgenv().FA_OWNED_APRT = entry.obj.Name
         return true
     end
-    
+
     FarmState.Step = "🏠 Buying Apartment (Cost: $500)"
     local board = entry.board
     local backboard = board:FindFirstChild("backboard")
@@ -1465,7 +1455,7 @@ local function EnsureBuyAprt()
     bp.MaxActivationDistance = 9e9
     bp.HoldDuration = 0
     bp.RequiresLineOfSight = false
-    
+
     doSuicideTP({x = backboard and backboard.Position.X or board.Position.X,
                  y = backboard and backboard.Position.Y + 3 or board.Position.Y + 3,
                  z = backboard and backboard.Position.Z or board.Position.Z})
@@ -1665,7 +1655,7 @@ local function CookMarshmallow(amount, skipBuy)
     amount = amount or FarmSettings.Amount
     FarmState.BatchProgress = "0/" .. amount
     FarmState.CurrentBatch = 0
-    
+
     if not skipBuy then
         local char = Player.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
@@ -1696,7 +1686,7 @@ local function CookMarshmallow(amount, skipBuy)
         end
         task.wait(0.5)
     end
-    
+
     FarmState.Step = "🚗 Going to Apartment"
     local targetPos, entry = GetOwnedAprtTarget()
     if not targetPos then
@@ -1705,7 +1695,7 @@ local function CookMarshmallow(amount, skipBuy)
     end
     af_TP(CFrame.new(targetPos.X, targetPos.Y + 3, targetPos.Z))
     task.wait(1)
-    
+
     local House = entry and entry.obj
     if not House then
         local _, newEntry = GetOwnedAprtTarget()
@@ -1715,12 +1705,12 @@ local function CookMarshmallow(amount, skipBuy)
         print("⚠️ [COOK] House not found, skipping...")
         return true
     end
-    
+
     local Interior = House:FindFirstChild("Interior") or House
     for _, v in pairs(Interior:GetChildren()) do
         if v.Name == "Floor" then pcall(function() v.CanCollide = false end) end
     end
-    
+
     local Pot = Interior:FindFirstChild("Cooking Pot", true)
     local PotPrompt = nil
     if Pot then
@@ -1731,21 +1721,21 @@ local function CookMarshmallow(amount, skipBuy)
         print("⚠️ [COOK] Pot not found, skipping...")
         return true
     end
-    
+
     EnableNoClipPermanent()
     QuickTeleportToPot(Pot)
-    
+
     for i = 1, amount do
         if StopRequest then return false end
         FarmState.CurrentBatch = i
         FarmState.BatchProgress = i .. "/" .. amount
-        
+
         FarmState.Step = "💧 Pouring Water (" .. i .. "/" .. amount .. ")"
         if not Player.Character:FindFirstChild("Water") then af_Equip("Water") end
         task.wait(1)
         af_FirePrompt(PotPrompt)
         task.wait(2.5)
-        
+
         FarmState.Step = "⏳ Waiting Water (" .. i .. "/" .. amount .. ")"
         local timeout = 0
         while timeout < 21 do
@@ -1755,14 +1745,14 @@ local function CookMarshmallow(amount, skipBuy)
             task.wait(0.5)
             timeout = timeout + 0.5
         end
-        
+
         FarmState.Step = "🧂 Adding Sugar (" .. i .. "/" .. amount .. ")"
         if not Player.Character:FindFirstChild("Sugar Block Bag") then af_Equip("Sugar Block Bag") end
         task.wait(1)
         af_FirePrompt(PotPrompt)
         task.wait(2.5)
         af_Unequip()
-        
+
         FarmState.Step = "⏳ Waiting Sugar (" .. i .. "/" .. amount .. ")"
         timeout = 0
         while timeout < 1 do
@@ -1772,14 +1762,14 @@ local function CookMarshmallow(amount, skipBuy)
             task.wait(0.5)
             timeout = timeout + 0.5
         end
-        
+
         FarmState.Step = "🧪 Adding Gelatin (" .. i .. "/" .. amount .. ")"
         af_Unequip()
         task.wait(1)
         if not Player.Character:FindFirstChild("Gelatin") then af_Equip("Gelatin") end
         af_FirePrompt(PotPrompt)
         task.wait(2.5)
-        
+
         FarmState.Step = "⏳ Waiting Gelatin (" .. i .. "/" .. amount .. ")"
         timeout = 0
         while timeout < 46 do
@@ -1789,18 +1779,18 @@ local function CookMarshmallow(amount, skipBuy)
             task.wait(0.5)
             timeout = timeout + 0.5
         end
-        
-        FarmState.Step = "🍽️ Collecting Marshmallow (" .. i .. "/" .. amount .. ")"
+
+        FarmState.Step = "🍡 Collecting Marshmallow (" .. i .. "/" .. amount .. ")"
         if not Player.Character:FindFirstChild("Empty Bag") then af_Equip("Empty Bag") end
         task.wait(1)
         af_FirePrompt(PotPrompt)
         task.wait(1)
         af_Unequip()
-        
+
         FarmState.MarshmallowsMade = FarmState.MarshmallowsMade + 1
         UpdateCashTracker()
     end
-    
+
     DisableFlyLock()
     return true
 end
@@ -1831,6 +1821,7 @@ local function SellMarshmallow()
             end
         end
     end
+
     UpdateCashTracker()
     return sold > 0
 end
@@ -1861,7 +1852,7 @@ local function FullCycle()
         task.wait(5)
         return true
     end
-    
+
     DisableFlyLock()
     SellMarshmallow()
     task.wait(0.5)
@@ -1891,9 +1882,9 @@ local function StartFullyFarm()
     FarmState.Step = "Starting"
     FarmState.StartTime = os.time()
     StartTime = os.time()
-    
+
     StartRGBName()
-    
+
     FarmThread = task.spawn(function()
         while FarmRunning and not StopRequest do
             FullCycle()
@@ -1912,12 +1903,16 @@ local function StopFullyFarm()
     FarmState.Status = "Stopped"
     FarmState.Step = "Idle"
     StopRGBName()
+    DisableFlyLock()
     if FarmThread then task.cancel(FarmThread); FarmThread = nil end
 end
 
 _G.StartFullyFarm = StartFullyFarm
 _G.StopFullyFarm = StopFullyFarm
 
+-- ============================================================
+-- 🔄 AUTO REJOIN
+-- ============================================================
 local AutoRejoinConfig = {
     Enabled = true,
     ScriptUrl = "https://raw.githubusercontent.com/izann-hub/Xpiss-fully/refs/heads/main/Fully%20piss",
@@ -1934,21 +1929,21 @@ _G.MarkDeathTeleport = MarkDeathTeleport
 
 local function DoRejoin()
     if not AutoRejoinConfig.Enabled then return end
-    if IsDeathTeleport then 
+    if IsDeathTeleport then
         IsDeathTeleport = false
-        return 
+        return
     end
-    
+
     print("🔄 [REJOIN] Rejoining...")
     FarmState.Step = "Rejoining"
     FarmRunning = false
-    
+
     getgenv().FULLY_MS_AFTER_REJOIN = true
-    
+
     queue_on_teleport([[
         queue_on_teleport("task.wait(30)\ngetgenv().FULLY_MS_AFTER_REJOIN = true\ngetgenv().FULLY_MS_V1 = nil\nloadstring(game:HttpGet(']] .. AutoRejoinConfig.ScriptUrl .. [['))()")
     ]])
-    
+
     TeleportService:Teleport(AutoRejoinConfig.GameId)
 end
 
@@ -1956,7 +1951,7 @@ task.spawn(function()
     local conn
     conn = LogService.MessageOut:Connect(function(msg, mtype)
         if mtype == Enum.MessageType.MessageError then
-            if msg:find("Kicked") or msg:find("Disconnected") or msg:find("Idle") or 
+            if msg:find("Kicked") or msg:find("Disconnected") or msg:find("Idle") or
                msg:find("Removed") or msg:find("Connection lost") or msg:find("Ban") then
                 if conn then conn:Disconnect() end
                 task.spawn(DoRejoin)
@@ -1990,22 +1985,24 @@ task.spawn(function()
     if getgenv().FULLY_MS_AFTER_REJOIN then
         print("🔄 [REJOIN] Auto starting farm...")
         getgenv().FULLY_MS_AFTER_REJOIN = nil
-        
+
         local clickAttempts = 0
         while clickAttempts < 10 do
-            local success = ClickPlay()
-            if success then break end
+            if ClickPlay() then break end
             clickAttempts = clickAttempts + 1
             task.wait(2)
         end
-        
+
         task.wait(2)
         StartFullyFarm()
     else
-        print("📌 xPISS STORE READY - Use F3 to open UI")
+        print("📌 xPISS STORE READY - Click floating button to open UI")
     end
 end)
 
+-- ============================================================
+-- 🛡️ ANTI AFK
+-- ============================================================
 task.spawn(function()
     while getgenv().FULLY_MS_V1 do
         pcall(function()
@@ -2023,18 +2020,21 @@ Player.Idled:Connect(function()
     end
 end)
 
+-- ============================================================
+-- 📊 UPDATE STATS LOOP
+-- ============================================================
 task.spawn(function()
     while ScreenGui.Parent do
         pcall(function()
             if StatsData then
-                StatsData.Text = string.format("🍬 Marshmallow: %d\n💀 Terjual: %d   |   ⏱️ Waktu: %s", 
-                    FarmState.MarshmallowsMade or 0, 
+                StatsData.Text = string.format("🍬 Marshmallow: %d\n💀 Terjual: %d   |   ⏱️ Waktu: %s",
+                    FarmState.MarshmallowsMade or 0,
                     FarmState.Sold or 0,
                     os.date("%M:%S", os.time() - (FarmState.StartTime or os.time()))
                 )
             end
         end)
-        task.wait(1)
+        task.wait(2)
     end
 end)
 
