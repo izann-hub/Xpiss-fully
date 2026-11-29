@@ -1347,20 +1347,61 @@ local function af_TP(cf)
     task.wait(0.3)
 end
 
+-- ============================================================
+-- 🔥 FIX: doSuicideTP dengan MARK + Health=0
+-- ============================================================
+local IsDeathTeleport = false
+
 local function doSuicideTP(loc)
     if tpBusy then return end
     tpBusy = true
+
+    -- MARK: ini teleport mati, BUKAN natural death
+    IsDeathTeleport = true
+    if _G.MarkDeathTeleport then _G.MarkDeathTeleport() end
+
     local ch = Player.Character
     local hrp0 = ch and ch:FindFirstChild("HumanoidRootPart")
-    if not hrp0 then tpBusy = false; return end
+    if not hrp0 then
+        tpBusy = false
+        IsDeathTeleport = false
+        return
+    end
+
+    -- Paksa mati supaya CharacterAdded pasti fire
+    local hum0 = ch:FindFirstChildOfClass("Humanoid")
+    if hum0 then
+        pcall(function() hum0.Health = 0 end)
+    end
     hrp0.CFrame = CFrame.new(RESPAWN_WARP)
-    local newChar = Player.CharacterAdded:Wait()
+
+    -- Tunggu respawn baru (timeout via pcall)
+    local newChar
+    local ok = pcall(function()
+        newChar = Player.CharacterAdded:Wait()
+    end)
+    if not ok or not newChar then
+        tpBusy = false
+        IsDeathTeleport = false
+        return
+    end
+
     local hrp = newChar:WaitForChild("HumanoidRootPart", 10)
-    if not hrp then tpBusy = false; return end
+    if not hrp then
+        tpBusy = false
+        IsDeathTeleport = false
+        return
+    end
+
     task.wait(0.8)
     local targetCF = CFrame.new(loc.x, loc.y + 3, loc.z)
-    for _ = 1, 4 do hrp.CFrame = targetCF; task.wait(0.15) end
+    for _ = 1, 4 do
+        hrp.CFrame = targetCF
+        task.wait(0.15)
+    end
+
     tpBusy = false
+    IsDeathTeleport = false
     task.wait(0.2)
     ApplyName()
 end
@@ -1918,8 +1959,6 @@ local AutoRejoinConfig = {
     ScriptUrl = "https://raw.githubusercontent.com/izann-hub/Xpiss-fully/refs/heads/main/Fully%20piss",
     GameId = 10179538382,
 }
-
-local IsDeathTeleport = false
 
 local function MarkDeathTeleport()
     IsDeathTeleport = true
