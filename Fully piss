@@ -1,5 +1,5 @@
 -- ============================================================
--- 🚀 FULLY MS V1 + xPISS STORE UI (MERGED)
+-- 🚀 FULLY MS V1 + xPISS STORE UI (MERGED) — FIXED
 -- ============================================================
 
 -- ============================================================
@@ -92,7 +92,7 @@ if not bit32.bxor then
     end
 end
 
-local emOk, emErr = pcall(function()
+pcall(function()
     local gv = getgenv()
     local function tryFind(name, ln)
         local fn = filtergc("function", { StartLine = ln }, true)
@@ -200,7 +200,18 @@ local LocalPlayer = Players.LocalPlayer
 local Player = LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
-local RemoteEvent = ReplicatedStorage:WaitForChild("RemoteEvents"):WaitForChild("ReliableRemoteEvent")
+-- 🔥 FIX: RemoteEvent tidak boleh bikin script hang
+local RemoteEvent
+pcall(function()
+    local re = ReplicatedStorage:WaitForChild("RemoteEvents", 10)
+    if re then
+        RemoteEvent = re:WaitForChild("ReliableRemoteEvent", 10)
+    end
+end)
+if not RemoteEvent then
+    warn("⚠️ RemoteEvent tidak ditemukan — farm buy tidak akan jalan, tapi UI tetap muncul")
+end
+
 local RESPAWN_WARP = Vector3.new(999999, 9999999, 999999)
 
 local APRT_NAMES = {
@@ -251,13 +262,15 @@ local Pallete = {
 
 local function PlayClickSound()
     task.spawn(function()
-        local clickSound = Instance.new("Sound")
-        clickSound.SoundId = "rbxassetid://6895079853"
-        clickSound.Volume = 5
-        clickSound.PlaybackSpeed = 1.2
-        clickSound.Parent = SoundService
-        clickSound:Play()
-        task.delay(1, function() if clickSound then clickSound:Destroy() end end)
+        pcall(function()
+            local clickSound = Instance.new("Sound")
+            clickSound.SoundId = "rbxassetid://6895079853"
+            clickSound.Volume = 5
+            clickSound.PlaybackSpeed = 1.2
+            clickSound.Parent = SoundService
+            clickSound:Play()
+            task.delay(1, function() if clickSound then clickSound:Destroy() end end)
+        end)
     end)
 end
 
@@ -1348,7 +1361,7 @@ local function af_TP(cf)
 end
 
 -- ============================================================
--- 🔥 FIX: doSuicideTP dengan MARK + Health=0
+-- 🔥 FIX doSuicideTP: mark, health=0, pcall, reset semua cabang
 -- ============================================================
 local IsDeathTeleport = false
 
@@ -1356,7 +1369,6 @@ local function doSuicideTP(loc)
     if tpBusy then return end
     tpBusy = true
 
-    -- MARK: ini teleport mati, BUKAN natural death
     IsDeathTeleport = true
     if _G.MarkDeathTeleport then _G.MarkDeathTeleport() end
 
@@ -1368,14 +1380,12 @@ local function doSuicideTP(loc)
         return
     end
 
-    -- Paksa mati supaya CharacterAdded pasti fire
     local hum0 = ch:FindFirstChildOfClass("Humanoid")
     if hum0 then
         pcall(function() hum0.Health = 0 end)
     end
     hrp0.CFrame = CFrame.new(RESPAWN_WARP)
 
-    -- Tunggu respawn baru (timeout via pcall)
     local newChar
     local ok = pcall(function()
         newChar = Player.CharacterAdded:Wait()
@@ -1530,15 +1540,13 @@ local function GetIngredientCount()
 end
 
 local function BuyWater()
-    pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\003")) end)
+    if RemoteEvent then pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\003")) end) end
 end
-
 local function BuySugar()
-    pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\002")) end)
+    if RemoteEvent then pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\002")) end) end
 end
-
 local function BuyGelatin()
-    pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\001")) end)
+    if RemoteEvent then pcall(function() RemoteEvent:FireServer(buffer.fromstring("\024\019\001")) end) end
 end
 
 local function BuyAll(amount)
@@ -1575,7 +1583,6 @@ local function findLamont()
 end
 
 local noclip_connection = nil
-
 local function EnableNoClipPermanent()
     if noclip_connection then return end
     noclip_connection = RunService.RenderStepped:Connect(function()
@@ -1979,9 +1986,11 @@ local function DoRejoin()
 
     getgenv().FULLY_MS_AFTER_REJOIN = true
 
-    queue_on_teleport([[
-        queue_on_teleport("task.wait(30)\ngetgenv().FULLY_MS_AFTER_REJOIN = true\ngetgenv().FULLY_MS_V1 = nil\nloadstring(game:HttpGet(']] .. AutoRejoinConfig.ScriptUrl .. [['))()")
-    ]])
+    pcall(function()
+        queue_on_teleport([[
+            queue_on_teleport("task.wait(30)\ngetgenv().FULLY_MS_AFTER_REJOIN = true\ngetgenv().FULLY_MS_V1 = nil\nloadstring(game:HttpGet(']] .. AutoRejoinConfig.ScriptUrl .. [['))()")
+        ]])
+    end)
 
     TeleportService:Teleport(AutoRejoinConfig.GameId)
 end
